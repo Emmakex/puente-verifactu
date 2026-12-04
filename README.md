@@ -1,5 +1,14 @@
 # Puente VeriFactu
 
+<!-- emmakex-portfolio-overview:v1 -->
+> **EN:** Fiscal integration bridge for invoicing systems and VERI*FACTU; release candidate, not yet for production.
+>
+> **ES:** Puente de integración fiscal entre sistemas de facturación y VERI*FACTU; candidato a release, aún no destinado a producción.
+
+[Public portfolio](https://github.com/Emmakex/Emmakex/blob/main/docs/PORTFOLIO.md) · [Documentation standard](https://github.com/Emmakex/Emmakex/blob/main/docs/DOCUMENTATION_STANDARD.md)
+<!-- /emmakex-portfolio-overview -->
+
+
 **Puente VeriFactu** es un **producto del catálogo Kairoseth Extensions** y actúa como capa de integración fiscal para conectar sistemas de facturación, ERP, CRM, ecommerce, hojas de cálculo y software propio con **VERI*FACTU / AEAT** sin obligar al negocio a sustituir lo que ya utiliza.
 
 > Estado: Fases 0–5 técnicamente cerradas. El gate externo AEAT #6 se completó el 3 de octubre de 2026 con aceptación real en pruebas, rechazo controlado y reconciliación oficial; el repositorio está en `release_candidate`. La prioridad vigente es **terminar producto antes de comercialización**: cerrar U10/#84 (CSV/XLSX durable sobre MongoDB Kairoseth), los gaps universales restantes, congelar el candidato final, aprobar su declaración responsable y ejecutar el piloto progresivo con rollback/monitorización. Pricing y billing quedan después. No usar todavía en producción. Este repositorio no constituye asesoramiento fiscal o jurídico.
