@@ -73,9 +73,10 @@
     "starter:http-json:check": "node scripts/ci/http-json-starter-contract.mjs",
     "server:standalone": "node apps/server/src/main.mjs",
     "server:kairoseth": "node apps/server/src/kairoseth-main.mjs",
-    "kairoseth:mongodb:init": "node scripts/ops/kairoseth-mongodb-init.mjs"
+    "kairoseth:mongodb:init": "node scripts/ops/kairoseth-mongodb-init.mjs",
+    "audit:security": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
-    "mongodb": "7.7.0"
+    "mongodb": "7.10.0"
   }
 }
