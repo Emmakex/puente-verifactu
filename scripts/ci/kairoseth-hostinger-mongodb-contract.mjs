@@ -122,7 +122,7 @@ expect(fiscalAuth.includes('resolveBearerDigest'), 'KAIROSETH_FISCAL_AUTH_RESOLU
 expect(mongoInfrastructure.includes('kairoseth_fiscal_data_plane_credentials'), 'KAIROSETH_FISCAL_AUTH_INDEX_PLAN_REQUIRED');
 expect(packageJson.scripts?.['server:kairoseth'] === 'node apps/server/src/kairoseth-main.mjs', 'KAIROSETH_PRODUCTION_SCRIPT_REQUIRED');
 expect(packageJson.scripts?.['kairoseth:mongodb:init'] === 'node scripts/ops/kairoseth-mongodb-init.mjs', 'KAIROSETH_MONGODB_INIT_SCRIPT_REQUIRED');
-expect(packageJson.dependencies?.mongodb === '7.7.0', 'KAIROSETH_MONGODB_DRIVER_PIN_REQUIRED');
+expect(packageJson.dependencies?.mongodb === '7.10.0', 'KAIROSETH_MONGODB_DRIVER_PIN_REQUIRED');
 expect(productionMain.includes("process.env.PV_HOST ?? '0.0.0.0'"), 'KAIROSETH_HOSTINGER_BIND_HOST_REQUIRED');
 expect(productionMain.includes("process.env.PV_PORT ?? process.env.PORT, 3000"), 'KAIROSETH_HOSTINGER_PORT_REQUIRED');
 const productionEnv = readFileSync('config/kairoseth-production.env.example', 'utf8');
