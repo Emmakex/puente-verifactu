@@ -35,9 +35,13 @@ wp plugin install woocommerce --version="$WOO_VERSION" --activate --path="$WP_PA
 wp option update woocommerce_custom_orders_table_enabled yes --path="$WP_PATH" --quiet
 # Extract the exact locally generated package into this disposable WordPress install.
 # WP-CLI's ZIP installer can rename the directory using package metadata.
-PLUGIN_DIR="$WP_PATH/wp-content/plugins/puente-verifactu-woocommerce"
-test ! -e "$PLUGIN_DIR"
-python3 - "$PLUGIN_ZIP" "$WP_PATH/wp-content/plugins" <<'PY'
+PLUGIN_ROOT="$(wp eval --path="$WP_PATH" 'echo WP_PLUGIN_DIR;')"
+[[ "$PLUGIN_ROOT" = /* ]]
+test -d "$PLUGIN_ROOT"
+printf 'WordPress plugin root: %s\n' "$PLUGIN_ROOT"
+PLUGIN_DIR="$PLUGIN_ROOT/puente-verifactu-woocommerce"
+test ! -e "$PLUGIN_DIR" || { echo "Unexpected existing plugin directory: $PLUGIN_DIR" >&2; exit 1; }
+python3 - "$PLUGIN_ZIP" "$PLUGIN_ROOT" <<'PY'
 import pathlib, sys, zipfile
 root = pathlib.Path(sys.argv[2]).resolve()
 with zipfile.ZipFile(sys.argv[1]) as archive:
@@ -48,7 +52,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     archive.extractall(root)
 PY
 test -f "$PLUGIN_DIR/puente-verifactu-woocommerce.php"
-wp plugin activate puente-verifactu-woocommerce/puente-verifactu-woocommerce.php --path="$WP_PATH"
+wp plugin list --path="$WP_PATH" --fields=name,status,version
+wp plugin activate puente-verifactu-woocommerce --path="$WP_PATH"
 wp plugin is-active woocommerce --path="$WP_PATH"
 wp plugin is-active puente-verifactu-woocommerce --path="$WP_PATH"
 wp plugin list --path="$WP_PATH" --fields=name,status,version
