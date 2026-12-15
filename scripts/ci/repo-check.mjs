@@ -163,8 +163,8 @@ try {
   if (pkg?.scripts?.['kairoseth:mongodb:init'] !== 'node scripts/ops/kairoseth-mongodb-init.mjs') {
     failures.push({ code: 'REPO_KAIROSETH_MONGODB_INIT_MISSING', expected: 'kairoseth:mongodb:init script' });
   }
-  if (pkg?.dependencies?.mongodb !== '7.7.0') {
-    failures.push({ code: 'REPO_KAIROSETH_MONGODB_DRIVER_INVALID', expected: 'mongodb@7.7.0' });
+  if (pkg?.dependencies?.mongodb !== '7.10.0') {
+    failures.push({ code: 'REPO_KAIROSETH_MONGODB_DRIVER_INVALID', expected: 'mongodb@7.10.0' });
   }
 } catch (error) {
   failures.push({ code: 'REPO_PACKAGE_JSON_INVALID', message: error.message });

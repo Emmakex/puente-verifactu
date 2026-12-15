@@ -44,12 +44,16 @@ case "$dialect" in
   mysql)
     image="${DB_IMAGE:-mysql:8.4}"
     port="${DB_PORT:-3306}"
-    docker run -d --name "$name" -e MYSQL_ROOT_PASSWORD=root -p "${port}:3306" "$image" >/dev/null
+    docker run -d --name "$name" -e MYSQL_ROOT_PASSWORD=root -p "127.0.0.1:${port}:3306" "$image" >/dev/null
     for _ in $(seq 1 90); do
       if docker exec "$name" mysqladmin ping -h 127.0.0.1 -proot --silent >/dev/null 2>&1; then break; fi
       sleep 1
     done
     docker exec "$name" mysqladmin ping -h 127.0.0.1 -proot --silent >/dev/null
+    # Obtain the trusted public key over the local Docker control plane, never from the MySQL network peer.
+    DB_SMOKE_MYSQL_PUBLIC_KEY="$(docker exec "$name" cat /var/lib/mysql/public_key.pem)"
+    test -n "$DB_SMOKE_MYSQL_PUBLIC_KEY"
+    export DB_SMOKE_MYSQL_PUBLIC_KEY
     ;;
   mariadb)
     image="${DB_IMAGE:-mariadb:11.4}"

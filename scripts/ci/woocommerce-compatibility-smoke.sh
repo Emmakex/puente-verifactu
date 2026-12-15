@@ -33,14 +33,37 @@ wp core install \
 
 wp plugin install woocommerce --version="$WOO_VERSION" --activate --path="$WP_PATH" --quiet
 wp option update woocommerce_custom_orders_table_enabled yes --path="$WP_PATH" --quiet
-wp plugin install "$PLUGIN_ZIP" --activate --path="$WP_PATH" --quiet
+# Extract the exact locally generated package into this disposable WordPress install.
+# WP-CLI's ZIP installer can rename the directory using package metadata.
+PLUGIN_ROOT="$(wp eval --path="$WP_PATH" 'echo WP_PLUGIN_DIR;')"
+[[ "$PLUGIN_ROOT" = /* ]]
+test -d "$PLUGIN_ROOT"
+printf 'WordPress plugin root: %s\n' "$PLUGIN_ROOT"
+PLUGIN_DIR="$PLUGIN_ROOT/puente-verifactu-woocommerce"
+test ! -e "$PLUGIN_DIR" || { echo "Unexpected existing plugin directory: $PLUGIN_DIR" >&2; exit 1; }
+python3 - "$PLUGIN_ZIP" "$PLUGIN_ROOT" <<'PY'
+import pathlib, sys, zipfile
+root = pathlib.Path(sys.argv[2]).resolve()
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for entry in archive.infolist():
+        path = pathlib.PurePosixPath(entry.filename)
+        if path.is_absolute() or '..' in path.parts or path.parts[0] != 'puente-verifactu-woocommerce':
+            raise SystemExit('Unexpected plugin archive path')
+    archive.extractall(root)
+PY
+test -f "$PLUGIN_DIR/puente-verifactu-woocommerce.php"
+wp plugin list --path="$WP_PATH" --fields=name,status,version
+wp plugin activate puente-verifactu-woocommerce --path="$WP_PATH"
+wp plugin is-active woocommerce --path="$WP_PATH"
+wp plugin is-active puente-verifactu-woocommerce --path="$WP_PATH"
+wp plugin list --path="$WP_PATH" --fields=name,status,version
 
 wp eval --path="$WP_PATH" '
 if ( ! class_exists( "PV_Woo_Connector" )
     || ! class_exists( "PV_Woo_Admin_Status" )
     || ! class_exists( "PV_Woo_Invoice_Presentation" )
     || ! function_exists( "pv_woo_get_invoice_presentation" ) ) {
-    throw new RuntimeException( "Puente VeriFactu classes did not load" );
+    throw new RuntimeException( "Puente VeriFactu classes did not load: " . wp_json_encode( array( "woocommerce" => class_exists( "WooCommerce" ), "connector" => class_exists( "PV_Woo_Connector" ), "admin" => class_exists( "PV_Woo_Admin_Status" ), "presentation" => class_exists( "PV_Woo_Invoice_Presentation" ), "helper" => function_exists( "pv_woo_get_invoice_presentation" ), "active" => get_option( "active_plugins" ) ) ) );
 }
 if ( ! class_exists( "\\Automattic\\WooCommerce\\Utilities\\OrderUtil" ) ) {
     throw new RuntimeException( "WooCommerce OrderUtil is unavailable" );
