@@ -337,7 +337,7 @@ jobs:
         run: npm run local-agent:package -- --source-commit "$PV_SOURCE_COMMIT" --output dist/kairoseth-local-agent.zip
 
       - name: Upload exact portable ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kairoseth-local-agent-portable
           path: |
