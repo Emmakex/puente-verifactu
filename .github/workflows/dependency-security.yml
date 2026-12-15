@@ -27,41 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Resolve dependencies without lifecycle scripts
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --ignore-scripts --no-audit --no-fund
-          else
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          fi
+      - name: Install exact locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Audit production dependencies
         run: npm run audit:security
-      - name: Export candidate lockfile for review
-        if: github.event_name == 'pull_request' && github.head_ref == 'security/mongodb-7-10-0-2026-12-15'
-        run: |
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          import crypto from 'node:crypto';
-          const bytes = fs.readFileSync('package-lock.json');
-          const lock = JSON.parse(bytes);
-          for (const item of Object.values(lock.packages ?? {})) {
-            if (!item.resolved) continue;
-            const url = new URL(item.resolved);
-            if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
-                !['registry.npmjs.org', 'github.com', 'codeload.github.com'].includes(url.hostname)) {
-              throw new Error('Unapproved lockfile resolution; do not export');
-            }
-          }
-          console.log('LOCK_SHA256 ' + crypto.createHash('sha256').update(bytes).digest('hex'));
-          console.log('LOCK_BYTES ' + bytes.length);
-          for (const line of bytes.toString('base64').match(/.{1,512}/g) ?? []) console.log('LOCK_PART ' + line);
-          JS
-      - name: Retain resolved dependency graph for review
-        continue-on-error: true
-        if: always() && hashFiles('package-lock.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-lock-${{ github.run_id }}
-          path: package-lock.json
-          retention-days: 7
-          if-no-files-found: error

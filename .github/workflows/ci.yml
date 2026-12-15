@@ -280,7 +280,7 @@ jobs:
         run: npm run kairoseth:mongodb:check
 
       - name: Install official MongoDB Node driver for CI only
-        run: npm install --no-save --package-lock=false --ignore-scripts "mongodb@7.7.0"
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Real Kairoseth MongoDB registry smoke
         env:
