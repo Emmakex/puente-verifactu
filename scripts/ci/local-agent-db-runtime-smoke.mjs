@@ -65,12 +65,18 @@ async function smokePostgres() {
 
 async function smokeMysql(mysqlDialect) {
   const mysql = await import('mysql2/promise');
+  const publicKey = process.env.DB_SMOKE_MYSQL_PUBLIC_KEY;
+  if (mysqlDialect === 'mysql' && (host !== '127.0.0.1' || !publicKey?.includes('BEGIN PUBLIC KEY'))) {
+    throw new Error('MySQL compatibility smoke requires its trusted local container RSA public key');
+  }
+  const keyOptions = mysqlDialect === 'mysql' ? { serverPublicKey: publicKey } : {};
   const admin = mysql.createPool({
     host,
     port: port || 3306,
     user: 'root',
     password: 'root',
     multipleStatements: false,
+    ...keyOptions,
   });
 
   try {
@@ -89,6 +95,7 @@ async function smokeMysql(mysqlDialect) {
       user: 'pvreader',
       password: 'pvreader-pass',
       database: 'pvtest',
+      ...keyOptions,
     });
 
     try {

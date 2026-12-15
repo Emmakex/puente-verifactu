@@ -33,14 +33,18 @@ wp core install \
 
 wp plugin install woocommerce --version="$WOO_VERSION" --activate --path="$WP_PATH" --quiet
 wp option update woocommerce_custom_orders_table_enabled yes --path="$WP_PATH" --quiet
-wp plugin install "$PLUGIN_ZIP" --activate --path="$WP_PATH" --quiet
+wp plugin install "$PLUGIN_ZIP" --path="$WP_PATH" --quiet
+wp plugin activate puente-verifactu-woocommerce --path="$WP_PATH"
+wp plugin is-active woocommerce --path="$WP_PATH"
+wp plugin is-active puente-verifactu-woocommerce --path="$WP_PATH"
+wp plugin list --path="$WP_PATH" --fields=name,status,version
 
 wp eval --path="$WP_PATH" '
 if ( ! class_exists( "PV_Woo_Connector" )
     || ! class_exists( "PV_Woo_Admin_Status" )
     || ! class_exists( "PV_Woo_Invoice_Presentation" )
     || ! function_exists( "pv_woo_get_invoice_presentation" ) ) {
-    throw new RuntimeException( "Puente VeriFactu classes did not load" );
+    throw new RuntimeException( "Puente VeriFactu classes did not load: " . wp_json_encode( array( "woocommerce" => class_exists( "WooCommerce" ), "connector" => class_exists( "PV_Woo_Connector" ), "admin" => class_exists( "PV_Woo_Admin_Status" ), "presentation" => class_exists( "PV_Woo_Invoice_Presentation" ), "helper" => function_exists( "pv_woo_get_invoice_presentation" ), "active" => get_option( "active_plugins" ) ) ) );
 }
 if ( ! class_exists( "\\Automattic\\WooCommerce\\Utilities\\OrderUtil" ) ) {
     throw new RuntimeException( "WooCommerce OrderUtil is unavailable" );
