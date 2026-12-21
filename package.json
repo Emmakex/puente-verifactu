@@ -77,6 +77,6 @@
     "audit:security": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
-    "mongodb": "7.10.0"
+    "mongodb": "7.10.1"
   }
 }
